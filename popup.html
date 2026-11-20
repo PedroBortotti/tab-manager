@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tab Manager</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+    <header class="app-header">
+        <img src="images/icon-32.png" alt="" class="app-icon" width="24" height="24">
+        <div>
+            <h1>Tab Manager</h1>
+            <p class="app-subtitle">UtilsBR</p>
+        </div>
+    </header>
+
+    <section class="actions">
+        <button type="button" class="action-btn" id="toggleTabsButton" aria-expanded="false">
+            <span class="action-icon" aria-hidden="true">📑</span>
+            <span class="action-label">Abas</span>
+            <span class="action-badge" id="tabsCount">0</span>
+        </button>
+
+        <div class="panel" id="tabsPanel" hidden>
+            <p class="panel-hint">Clique no título para focar a aba. Use ✕ para fechar.</p>
+            <ul id="tabs" class="tabs-list"></ul>
+            <p class="empty-state" id="emptyTabs" hidden>Nenhuma aba nesta janela.</p>
+        </div>
+
+        <button type="button" class="action-btn" id="saveTabsButton">
+            <span class="action-icon" aria-hidden="true">⬆</span>
+            <span class="action-label">Exportar abas</span>
+        </button>
+
+        <button type="button" class="action-btn" id="importTabsButton">
+            <span class="action-icon" aria-hidden="true">⬇</span>
+            <span class="action-label">Importar abas</span>
+        </button>
+
+        <button type="button" class="action-btn accordion-trigger" id="helpToggle" aria-expanded="false">
+            <span class="action-icon" aria-hidden="true">?</span>
+            <span class="action-label">Ajuda</span>
+            <span class="chevron" aria-hidden="true"></span>
+        </button>
+
+        <div class="panel help-panel" id="helpPanel" hidden>
+            <p>Controle as abas da janela atual: visualize, foque ou feche com um clique.</p>
+            <p><strong>Exportar</strong> salva as URLs em um arquivo JSON.</p>
+            <p><strong>Importar</strong> abre cada URL do arquivo na janela atual.</p>
+        </div>
+    </section>
+
+    <footer class="app-footer">
+        <a href="https://www.utilsbr.com/projects/tabmanager" target="_blank" rel="noopener">utilsbr.com</a>
+    </footer>
+
+    <script src="popup.js"></script>
+</body>
+
+</html>

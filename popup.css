@@ -1,0 +1,256 @@
+:root {
+    --primary: #663399;
+    --primary-dark: #48265f;
+    --secondary: #ff9933;
+    --surface: #f7f4fb;
+    --surface-alt: #ece6f3;
+    --text: #2b2038;
+    --text-muted: #6b5f7a;
+    --danger: #c0392b;
+    --danger-bg: #fdecea;
+    --radius: 8px;
+    --shadow: 0 2px 8px rgba(72, 38, 95, 0.15);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface);
+}
+
+body {
+    width: 320px;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #fff;
+}
+
+.app-icon {
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.app-header h1 {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.app-subtitle {
+    font-size: 11px;
+    opacity: 0.85;
+}
+
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--surface-alt);
+}
+
+.action-btn {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 11px 14px;
+    border: none;
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.action-btn:hover,
+.action-btn[aria-expanded="true"] {
+    background: var(--surface);
+    color: var(--primary);
+}
+
+.action-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--surface-alt);
+    font-size: 12px;
+}
+
+.action-label {
+    font-weight: 600;
+}
+
+.action-badge {
+    min-width: 22px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--secondary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.chevron::after {
+    content: "+";
+    display: inline-block;
+    width: 18px;
+    text-align: center;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.action-btn[aria-expanded="true"] .chevron::after {
+    content: "−";
+}
+
+.panel {
+    background: #fff;
+    border-top: 1px solid var(--surface-alt);
+    border-bottom: 1px solid var(--surface-alt);
+    padding: 10px 12px;
+}
+
+.panel-hint,
+.help-panel p {
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.45;
+    margin-bottom: 8px;
+}
+
+.help-panel p:last-child {
+    margin-bottom: 0;
+}
+
+.tabs-list {
+    list-style: none;
+    max-height: 220px;
+    overflow-y: auto;
+    border: 1px solid var(--surface-alt);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.tab-item {
+    display: grid;
+    grid-template-columns: 18px 1fr 24px;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--surface-alt);
+}
+
+.tab-item:last-child {
+    border-bottom: none;
+}
+
+.tab-item:nth-child(even) {
+    background: var(--surface);
+}
+
+.tab-favicon {
+    width: 16px;
+    height: 16px;
+    border-radius: 2px;
+    object-fit: contain;
+}
+
+.tab-favicon.placeholder {
+    background: var(--surface-alt);
+}
+
+.tab-link {
+    min-width: 0;
+    border: none;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.tab-link:hover {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+.close-btn {
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--danger-bg);
+    border-radius: 6px;
+    background: var(--danger-bg);
+    color: var(--danger);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.close-btn:hover {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+}
+
+.empty-state {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 16px 8px;
+    font-size: 12px;
+}
+
+.app-footer {
+    padding: 8px 14px 10px;
+    text-align: center;
+    font-size: 11px;
+}
+
+.app-footer a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.app-footer a:hover {
+    text-decoration: underline;
+}
+
+.tabs-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.tabs-list::-webkit-scrollbar-thumb {
+    background: var(--secondary);
+    border-radius: 4px;
+}
+
+.tabs-list::-webkit-scrollbar-track {
+    background: var(--surface-alt);
+}

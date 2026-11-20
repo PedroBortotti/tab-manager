@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Tab Manager Widget
+Comment=Unificador local de abas exportadas pelo Tab Manager
+Exec=/media/ownims/ECFC26EAFC26AF30/Projects/tab-manager/start-widget.sh
+Icon=/media/ownims/ECFC26EAFC26AF30/Projects/tab-manager/images/icon-128.png
+Terminal=false
+Categories=Utility;Network;

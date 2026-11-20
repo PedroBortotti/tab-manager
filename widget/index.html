@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tab Manager — Lista Unificada</title>
+  <link rel="icon" type="image/png" href="/icon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="/icon.png" alt="Tab Manager" />
+        <div>
+          <h1>Tab Manager — Lista Unificada</h1>
+          <p id="subtitle">Carregando...</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnScan" class="btn btn-ghost-light" title="Procurar novos tab-manager-*.json nas pastas">
+          ↻ Verificar pastas
+        </button>
+        <button id="btnToggleAdd" class="btn btn-ghost-light">+ Nova URL</button>
+        <a id="btnExport" class="btn btn-primary" href="/api/export" download>
+          ↓ Exportar JSON
+        </a>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total de URLs</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pendentes</div>
+        <div class="stat-value" id="statUnchecked">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Concluídas</div>
+        <div class="stat-value" id="statChecked">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Favoritas</div>
+        <div class="stat-value" id="statFavorites">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Domínios</div>
+        <div class="stat-value" id="statDomains">0</div>
+      </div>
+    </section>
+
+    <section id="pendingCard" class="card pending-card hidden">
+      <div class="pending-header">
+        <div>
+          <h2 id="pendingTitle">Arquivos JSON encontrados nas pastas monitoradas</h2>
+          <p class="pending-sub">Ao importar, duplicatas são removidas e os arquivos originais são apagados após confirmação.</p>
+        </div>
+        <button id="btnImportAll" class="btn btn-primary">
+          Importar todos e remover originais
+        </button>
+      </div>
+      <div id="pendingList" class="pending-list"></div>
+    </section>
+
+    <section id="addBar" class="card add-bar hidden">
+      <input id="manualTitle" class="input" type="text" placeholder="Título (opcional)" />
+      <input id="manualUrl" class="input" type="url" placeholder="https://exemplo.com/..." />
+      <button id="btnAddManual" class="btn btn-purple">Adicionar</button>
+    </section>
+
+    <section id="dropzone" class="dropzone">
+      <div class="dropzone-text">
+        <strong>Arraste e solte</strong> arquivos <code>tab-manager-*.json</code> aqui ou selecione manualmente.
+        <div>Arquivos com mesmo nome nas pastas monitoradas podem ser limpos automaticamente.</div>
+      </div>
+      <div class="dropzone-actions">
+        <label style="font-size:12px; display:flex; align-items:center; gap:5px; cursor:pointer;">
+          <input type="checkbox" id="chkRemoveMatching" checked />
+          Remover original se estiver nas pastas monitoradas
+        </label>
+        <input id="fileInput" type="file" accept=".json,application/json" multiple class="hidden" />
+        <button id="btnPickFiles" class="btn btn-sm">Selecionar JSON</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="controls-row">
+        <input id="searchInput" class="input" type="search" placeholder="Buscar por título, URL ou arquivo de origem..." />
+        <select id="domainFilter" class="select">
+          <option value="">Todos os domínios</option>
+        </select>
+        <select id="statusFilter" class="select">
+          <option value="all">Todas</option>
+          <option value="unchecked">Pendentes</option>
+          <option value="checked">Concluídas</option>
+          <option value="favorites">Favoritas ★</option>
+        </select>
+        <select id="sortOrder" class="select">
+          <option value="date_desc">Mais recentes</option>
+          <option value="date_asc">Mais antigas</option>
+          <option value="title_asc">Título (A–Z)</option>
+          <option value="domain_asc">Domínio (A–Z)</option>
+        </select>
+      </div>
+
+      <div id="domainChips" class="chips"></div>
+
+      <div class="bulk-bar">
+        <div class="bulk-left">
+          <label style="display:flex; align-items:center; gap:6px; font-weight:600; cursor:pointer;">
+            <input type="checkbox" id="selectAllVisible" class="tab-check" />
+            <span id="visibleCount">0 exibidas</span>
+          </label>
+        </div>
+        <div class="bulk-right">
+          <button id="btnOpenSelected" class="btn btn-sm">Abrir selecionadas</button>
+          <button id="btnCopySelected" class="btn btn-sm">Copiar URLs</button>
+          <button id="btnMarkSelected" class="btn btn-sm">Marcar concluídas</button>
+          <button id="btnDeleteSelected" class="btn btn-sm btn-danger">Excluir selecionadas</button>
+          <button id="btnDeleteChecked" class="btn btn-sm btn-danger">Limpar concluídas</button>
+        </div>
+      </div>
+
+      <div id="tabsList" class="tabs-list"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

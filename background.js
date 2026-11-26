@@ -18,13 +18,27 @@ const DEFAULT_UNBLUR_SETTINGS = {
   aggressive: true,
   watchDom: true,
   showToast: true,
+  badgeColor: "purple",
 };
 
 const DEFAULT_TAB_MANAGER_SETTINGS = {
   dedupeImport: true,
   activateImported: false,
   badgeMode: "tabs", // "tabs" | "dedupe" | "unblur"
+  badgeColor: "blue",
   debounceMs: 350,
+};
+
+const BADGE_COLOR_HEX = {
+  grey: "#5f6368",
+  blue: "#2563eb",
+  red: "#dc3545",
+  yellow: "#d97706",
+  green: "#16a34a",
+  pink: "#db2777",
+  purple: "#663399",
+  cyan: "#0891b2",
+  orange: "#ea580c",
 };
 
 const NO_GROUP = chrome.tabGroups.TAB_GROUP_ID_NONE;
@@ -254,8 +268,9 @@ async function updateBadge(duplicateCount, totalTabsCount = null) {
       totalTabsCount != null
         ? totalTabsCount
         : (await chrome.tabs.query({ currentWindow: true })).length;
+    const colorHex = BADGE_COLOR_HEX[settingsCache.tabManager?.badgeColor] || BADGE_COLOR_HEX.blue;
     await chrome.action.setBadgeText({ text: String(count) });
-    await chrome.action.setBadgeBackgroundColor({ color: "#2563eb" });
+    await chrome.action.setBadgeBackgroundColor({ color: colorHex });
     return;
   }
 
@@ -266,14 +281,16 @@ async function updateBadge(duplicateCount, totalTabsCount = null) {
       return;
     }
     const text = lastUnblurCount > 0 ? (lastUnblurCount > 99 ? "99+" : String(lastUnblurCount)) : "on";
+    const colorHex = BADGE_COLOR_HEX[settingsCache.unblur?.badgeColor] || BADGE_COLOR_HEX.purple;
     await chrome.action.setBadgeText({ text });
-    await chrome.action.setBadgeBackgroundColor({ color: "#663399" });
+    await chrome.action.setBadgeBackgroundColor({ color: colorHex });
     return;
   }
 
   if (duplicateCount > 0 && settingsCache.dedupe.enabled) {
+    const colorHex = BADGE_COLOR_HEX[settingsCache.dedupe?.groupColor] || BADGE_COLOR_HEX.red;
     await chrome.action.setBadgeText({ text: String(duplicateCount) });
-    await chrome.action.setBadgeBackgroundColor({ color: "#dc3545" });
+    await chrome.action.setBadgeBackgroundColor({ color: colorHex });
     return;
   }
   await chrome.action.setBadgeText({ text: "" });

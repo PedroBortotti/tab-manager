@@ -19,6 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const formTabsCount = document.getElementById("formTabsCount");
   const removeDupesBtn = document.getElementById("removeDupesBtn");
   const dedupeKeepTab = document.getElementById("dedupeKeepTab");
+  const dedupeGroupColor = document.getElementById("dedupeGroupColor");
   const dedupeCollapseGroups = document.getElementById("dedupeCollapseGroups");
   const dedupeProtectForms = document.getElementById("dedupeProtectForms");
   const dedupeIgnoreHash = document.getElementById("dedupeIgnoreHash");
@@ -36,11 +37,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const unblurToggleTabBtn = document.getElementById("unblurToggleTabBtn");
   const unblurWatchDom = document.getElementById("unblurWatchDom");
   const unblurShowToast = document.getElementById("unblurShowToast");
+  const unblurBadgeColor = document.getElementById("unblurBadgeColor");
 
   // Tab Manager general options
   const globalGearBtn = document.getElementById("globalGearBtn");
   const globalSettingsPanel = document.getElementById("globalSettingsPanel");
   const tmDebounceMs = document.getElementById("tmDebounceMs");
+  const tmBadgeColor = document.getElementById("tmBadgeColor");
   const tmDedupeImport = document.getElementById("tmDedupeImport");
   const tmActivateImported = document.getElementById("tmActivateImported");
   const badgeRadios = document.querySelectorAll('input[name="badgeMode"]');
@@ -82,6 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Tab Manager settings & badge radio
     const tm = settings.tabManager || {};
+    tmBadgeColor.value = tm.badgeColor || "blue";
     tmDedupeImport.checked = tm.dedupeImport !== false;
     tmActivateImported.checked = Boolean(tm.activateImported);
     tmDebounceMs.value = String(tm.debounceMs || 350);
@@ -98,6 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
     dedupeEnabled.checked = Boolean(settings.dedupe.enabled);
     dedupeAutoGroup.checked = Boolean(settings.dedupe.autoGroup);
     dedupeKeepTab.value = settings.dedupe.keepTab;
+    dedupeGroupColor.value = settings.dedupe.groupColor || "red";
     dedupeCollapseGroups.checked = Boolean(settings.dedupe.collapseGroups);
     dedupeProtectForms.checked = Boolean(settings.dedupe.protectForms);
     dedupeIgnoreHash.checked = Boolean(settings.dedupe.ignoreHash);
@@ -131,6 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
     unblurAggressive.checked = Boolean(settings.unblur.aggressive);
     unblurWatchDom.checked = Boolean(settings.unblur.watchDom);
     unblurShowToast.checked = Boolean(settings.unblur.showToast);
+    unblurBadgeColor.value = settings.unblur.badgeColor || "purple";
     unblurCard.classList.toggle("is-disabled", !settings.unblur.enabled);
 
     unblurStatusPill.classList.remove("active", "warn");
@@ -179,6 +185,9 @@ document.addEventListener("DOMContentLoaded", () => {
     updateSetting("tabManager", { debounceMs: val });
   });
 
+  tmBadgeColor.addEventListener("change", () => {
+    updateSetting("tabManager", { badgeColor: tmBadgeColor.value });
+  });
   tmDedupeImport.addEventListener("change", () => {
     updateSetting("tabManager", { dedupeImport: tmDedupeImport.checked });
   });
@@ -195,6 +204,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   dedupeKeepTab.addEventListener("change", () => {
     updateSetting("dedupe", { keepTab: dedupeKeepTab.value });
+  });
+  dedupeGroupColor.addEventListener("change", () => {
+    updateSetting("dedupe", { groupColor: dedupeGroupColor.value });
   });
   dedupeCollapseGroups.addEventListener("change", () => {
     updateSetting("dedupe", { collapseGroups: dedupeCollapseGroups.checked });
@@ -241,6 +253,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   unblurShowToast.addEventListener("change", () => {
     updateSetting("unblur", { showToast: unblurShowToast.checked });
+  });
+  unblurBadgeColor.addEventListener("change", () => {
+    updateSetting("unblur", { badgeColor: unblurBadgeColor.value });
   });
 
   unblurRunBtn.addEventListener("click", async () => {

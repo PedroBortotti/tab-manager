@@ -85,7 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
     tmDedupeImport.checked = tm.dedupeImport !== false;
     tmActivateImported.checked = Boolean(tm.activateImported);
     tmDebounceMs.value = String(tm.debounceMs || 350);
-    const activeBadgeMode = tm.badgeMode || "dedupe";
+    const activeBadgeMode = tm.badgeMode || "tabs";
     badgeRadios.forEach((radio) => {
       radio.checked = radio.value === activeBadgeMode;
     });

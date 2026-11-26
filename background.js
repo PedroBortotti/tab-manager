@@ -23,7 +23,7 @@ const DEFAULT_UNBLUR_SETTINGS = {
 const DEFAULT_TAB_MANAGER_SETTINGS = {
   dedupeImport: true,
   activateImported: false,
-  badgeMode: "dedupe", // "tabs" | "dedupe" | "unblur"
+  badgeMode: "tabs", // "tabs" | "dedupe" | "unblur"
   debounceMs: 350,
 };
 
@@ -247,7 +247,7 @@ function buildDuplicateMap(allTabs, dedupeSettings) {
 }
 
 async function updateBadge(duplicateCount, totalTabsCount = null) {
-  const mode = settingsCache.tabManager?.badgeMode || "dedupe";
+  const mode = settingsCache.tabManager?.badgeMode || "tabs";
 
   if (mode === "tabs") {
     const count =
@@ -255,7 +255,7 @@ async function updateBadge(duplicateCount, totalTabsCount = null) {
         ? totalTabsCount
         : (await chrome.tabs.query({ currentWindow: true })).length;
     await chrome.action.setBadgeText({ text: String(count) });
-    await chrome.action.setBadgeBackgroundColor({ color: "#663399" });
+    await chrome.action.setBadgeBackgroundColor({ color: "#2563eb" });
     return;
   }
 
@@ -447,6 +447,12 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 });
 chrome.tabs.onAttached.addListener(() => scheduleProcess());
 chrome.tabs.onDetached.addListener(() => scheduleProcess());
+chrome.tabs.onActivated.addListener(() => {
+  loadSettings().then(() => updateBadge(0)).catch(() => {});
+});
+chrome.windows.onFocusChanged.addListener(() => {
+  loadSettings().then(() => updateBadge(0)).catch(() => {});
+});
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "form-dirty" && sender.tab?.id != null) {

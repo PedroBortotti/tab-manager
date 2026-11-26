@@ -111,6 +111,14 @@ body {
     color: var(--text);
 }
 
+.badge-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+}
+
 .badge-radio {
     accent-color: var(--primary);
     cursor: pointer;

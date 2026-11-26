@@ -40,6 +40,9 @@ body {
 }
 
 .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -69,12 +72,49 @@ body {
     opacity: 0.85;
 }
 
-.header-badge {
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.18);
-    font-size: 11px;
-    font-weight: 600;
+.header-gear-btn {
+    width: 28px;
+    height: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease;
+}
+
+.header-gear-btn:hover,
+.header-gear-btn[aria-expanded="true"] {
+    background: rgba(255, 255, 255, 0.28);
+}
+
+.global-settings-panel {
+    background: #fff;
+    border-bottom: 1px solid var(--surface-alt);
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.global-settings-panel input[type="number"] {
+    width: 76px;
+    padding: 3px 6px;
+    border: 1px solid var(--surface-alt);
+    border-radius: 6px;
+    font: inherit;
+    background: var(--surface);
+    color: var(--text);
+}
+
+.badge-radio {
+    accent-color: var(--primary);
+    cursor: pointer;
+    flex-shrink: 0;
 }
 
 .popup-main {

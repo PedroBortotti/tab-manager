@@ -1,5 +1,4 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const windowTabsBadge = document.getElementById("windowTabsBadge");
   const tabsList = document.getElementById("tabs");
   const tabsCount = document.getElementById("tabsCount");
   const emptyTabs = document.getElementById("emptyTabs");
@@ -16,6 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const dedupeEnabled = document.getElementById("dedupeEnabled");
   const dedupeAutoGroup = document.getElementById("dedupeAutoGroup");
   const dedupeStatusPill = document.getElementById("dedupeStatusPill");
+  const formTabsWrapper = document.getElementById("formTabsWrapper");
   const formTabsCount = document.getElementById("formTabsCount");
   const removeDupesBtn = document.getElementById("removeDupesBtn");
   const dedupeKeepTab = document.getElementById("dedupeKeepTab");
@@ -38,8 +38,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const unblurShowToast = document.getElementById("unblurShowToast");
 
   // Tab Manager general options
+  const globalGearBtn = document.getElementById("globalGearBtn");
+  const globalSettingsPanel = document.getElementById("globalSettingsPanel");
+  const tmDebounceMs = document.getElementById("tmDebounceMs");
   const tmDedupeImport = document.getElementById("tmDedupeImport");
   const tmActivateImported = document.getElementById("tmActivateImported");
+  const badgeRadios = document.querySelectorAll('input[name="badgeMode"]');
 
   function showFeedback(text, isError = false) {
     if (!text) {
@@ -76,11 +80,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const { settings, dedupeStats, unblurStatus } = state;
 
+    // Tab Manager settings & badge radio
+    const tm = settings.tabManager || {};
+    tmDedupeImport.checked = tm.dedupeImport !== false;
+    tmActivateImported.checked = Boolean(tm.activateImported);
+    tmDebounceMs.value = String(tm.debounceMs || 350);
+    const activeBadgeMode = tm.badgeMode || "dedupe";
+    badgeRadios.forEach((radio) => {
+      radio.checked = radio.value === activeBadgeMode;
+    });
+
     // Window tabs count
     const winCount = dedupeStats.windowTabs || 0;
-    const label = `${winCount} ${winCount === 1 ? "aba" : "abas"}`;
-    tabsCount.textContent = label;
-    windowTabsBadge.textContent = label;
+    tabsCount.textContent = `${winCount} ${winCount === 1 ? "aba" : "abas"}`;
 
     // Dedupe UI
     dedupeEnabled.checked = Boolean(settings.dedupe.enabled);
@@ -92,6 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
     dedupeIgnoreQuery.checked = Boolean(settings.dedupe.ignoreQuery);
     dedupeCard.classList.toggle("is-disabled", !settings.dedupe.enabled);
 
+    formTabsWrapper.hidden = !settings.dedupe.protectForms;
     formTabsCount.textContent = String(dedupeStats.formTabs || 0);
     const dupes = dedupeStats.duplicateTabs || 0;
 
@@ -146,23 +159,32 @@ document.addEventListener("DOMContentLoaded", () => {
     unblurGearBtn.setAttribute("aria-expanded", String(willOpen));
   });
 
-  chrome.storage.sync.get({ tabManager: { dedupeImport: true, activateImported: false } }, (res) => {
-    const tm = res.tabManager || {};
-    tmDedupeImport.checked = tm.dedupeImport !== false;
-    tmActivateImported.checked = Boolean(tm.activateImported);
+  globalGearBtn.addEventListener("click", () => {
+    const willOpen = globalSettingsPanel.hidden;
+    globalSettingsPanel.hidden = !willOpen;
+    globalGearBtn.setAttribute("aria-expanded", String(willOpen));
   });
 
-  function saveTabManagerSettings() {
-    chrome.storage.sync.set({
-      tabManager: {
-        dedupeImport: tmDedupeImport.checked,
-        activateImported: tmActivateImported.checked,
-      },
+  badgeRadios.forEach((radio) => {
+    radio.addEventListener("change", () => {
+      if (radio.checked) {
+        updateSetting("tabManager", { badgeMode: radio.value });
+      }
     });
-  }
+  });
 
-  tmDedupeImport.addEventListener("change", saveTabManagerSettings);
-  tmActivateImported.addEventListener("change", saveTabManagerSettings);
+  tmDebounceMs.addEventListener("change", () => {
+    const val = Math.min(5000, Math.max(100, Number(tmDebounceMs.value) || 350));
+    tmDebounceMs.value = String(val);
+    updateSetting("tabManager", { debounceMs: val });
+  });
+
+  tmDedupeImport.addEventListener("change", () => {
+    updateSetting("tabManager", { dedupeImport: tmDedupeImport.checked });
+  });
+  tmActivateImported.addEventListener("change", () => {
+    updateSetting("tabManager", { activateImported: tmActivateImported.checked });
+  });
 
   // Dedupe events
   dedupeEnabled.addEventListener("change", () => {

@@ -20,13 +20,23 @@ const DEFAULT_UNBLUR_SETTINGS = {
   showToast: true,
 };
 
+const DEFAULT_TAB_MANAGER_SETTINGS = {
+  dedupeImport: true,
+  activateImported: false,
+  badgeMode: "dedupe", // "tabs" | "dedupe" | "unblur"
+  debounceMs: 350,
+};
+
 const NO_GROUP = chrome.tabGroups.TAB_GROUP_ID_NONE;
 
 let debounceTimer = null;
 let settingsCache = {
   dedupe: { ...DEFAULT_DEDUPE_SETTINGS },
   unblur: { ...DEFAULT_UNBLUR_SETTINGS },
+  tabManager: { ...DEFAULT_TAB_MANAGER_SETTINGS },
 };
+let lastUnblurActive = false;
+let lastUnblurCount = 0;
 const formDirtyTabs = new Set();
 const managedDuplicateGroupIds = new Set();
 
@@ -61,10 +71,12 @@ async function loadSettings() {
   const stored = await chrome.storage.sync.get({
     dedupe: DEFAULT_DEDUPE_SETTINGS,
     unblur: DEFAULT_UNBLUR_SETTINGS,
+    tabManager: DEFAULT_TAB_MANAGER_SETTINGS,
   });
   settingsCache = {
     dedupe: { ...DEFAULT_DEDUPE_SETTINGS, ...(stored.dedupe || {}) },
     unblur: { ...DEFAULT_UNBLUR_SETTINGS, ...(stored.unblur || {}) },
+    tabManager: { ...DEFAULT_TAB_MANAGER_SETTINGS, ...(stored.tabManager || {}) },
   };
   return settingsCache;
 }
@@ -234,7 +246,31 @@ function buildDuplicateMap(allTabs, dedupeSettings) {
   return { tabsByKey, duplicateTabs, duplicateGroups };
 }
 
-async function updateBadge(duplicateCount) {
+async function updateBadge(duplicateCount, totalTabsCount = null) {
+  const mode = settingsCache.tabManager?.badgeMode || "dedupe";
+
+  if (mode === "tabs") {
+    const count =
+      totalTabsCount != null
+        ? totalTabsCount
+        : (await chrome.tabs.query({ currentWindow: true })).length;
+    await chrome.action.setBadgeText({ text: String(count) });
+    await chrome.action.setBadgeBackgroundColor({ color: "#663399" });
+    return;
+  }
+
+  if (mode === "unblur") {
+    if (!settingsCache.unblur.enabled || !lastUnblurActive) {
+      await chrome.action.setBadgeText({ text: "off" });
+      await chrome.action.setBadgeBackgroundColor({ color: "#6b5f7a" });
+      return;
+    }
+    const text = lastUnblurCount > 0 ? (lastUnblurCount > 99 ? "99+" : String(lastUnblurCount)) : "on";
+    await chrome.action.setBadgeText({ text });
+    await chrome.action.setBadgeBackgroundColor({ color: "#663399" });
+    return;
+  }
+
   if (duplicateCount > 0 && settingsCache.dedupe.enabled) {
     await chrome.action.setBadgeText({ text: String(duplicateCount) });
     await chrome.action.setBadgeBackgroundColor({ color: "#dc3545" });
@@ -373,9 +409,11 @@ async function notifyAllTabsUnblurChanged() {
 
 function scheduleProcess() {
   clearTimeout(debounceTimer);
+  const rawDelay = Number(settingsCache.tabManager?.debounceMs);
+  const delay = Number.isFinite(rawDelay) ? Math.min(5000, Math.max(100, rawDelay)) : 350;
   debounceTimer = setTimeout(() => {
     processTabs().catch(console.error);
-  }, 350);
+  }, delay);
 }
 
 chrome.runtime.onInstalled.addListener(() => {
@@ -423,6 +461,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message?.type === "unblur-stats") {
+    lastUnblurActive = Boolean(message.active);
+    lastUnblurCount = Number(message.count) || 0;
+    loadSettings().then(() => scheduleProcess());
     sendResponse({ ok: true });
     return true;
   }
@@ -436,16 +477,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message?.type === "update-settings") {
     const { section, patch } = message;
-    if (!["dedupe", "unblur"].includes(section) || !patch || typeof patch !== "object") {
+    if (!["dedupe", "unblur", "tabManager"].includes(section) || !patch || typeof patch !== "object") {
       sendResponse({ ok: false, error: "Seção inválida." });
       return true;
     }
     saveSectionSettings(section, patch)
       .then(async (updated) => {
-        if (section === "dedupe") {
+        if (section === "dedupe" || section === "tabManager") {
           await processTabs();
         } else if (section === "unblur") {
           await notifyAllTabsUnblurChanged();
+          await processTabs();
         }
         sendResponse({ ok: true, settings: updated });
       })
@@ -483,14 +525,28 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "unblur-run-active") {
     saveSectionSettings("unblur", { enabled: true })
       .then(() => sendToActiveTab({ type: "unblur-run" }))
-      .then((result) => sendResponse(result))
+      .then(async (result) => {
+        if (result?.ok) {
+          lastUnblurActive = true;
+          lastUnblurCount = Number(result.count) || 0;
+          await processTabs();
+        }
+        sendResponse(result);
+      })
       .catch((error) => sendResponse({ ok: false, error: String(error) }));
     return true;
   }
 
   if (message?.type === "unblur-toggle-active") {
     sendToActiveTab({ type: "unblur-toggle" })
-      .then((result) => sendResponse(result))
+      .then(async (result) => {
+        if (result?.ok) {
+          lastUnblurActive = Boolean(result.active);
+          lastUnblurCount = Number(result.count) || 0;
+          await processTabs();
+        }
+        sendResponse(result);
+      })
       .catch((error) => sendResponse({ ok: false, error: String(error) }));
     return true;
   }

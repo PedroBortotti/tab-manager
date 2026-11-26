@@ -15,8 +15,16 @@
             <h1>Tab Manager</h1>
             <p class="app-subtitle">Abas · Dedupe · Unblur</p>
         </div>
-        <span class="header-badge" id="windowTabsBadge">0 abas</span>
+        <button type="button" class="header-gear-btn" id="globalGearBtn" aria-expanded="false" title="Configurações gerais da extensão">⚙</button>
     </header>
+
+    <section class="global-settings-panel" id="globalSettingsPanel" hidden>
+        <p class="section-mini-title">Configurações gerais</p>
+        <label class="setting-row">
+            <span>Tempo de reatualização (ms)</span>
+            <input type="number" id="tmDebounceMs" min="100" max="5000" step="50" value="350">
+        </label>
+    </section>
 
     <main class="popup-main">
         <!-- Feature Cards: Easy Toggles -->
@@ -25,6 +33,7 @@
             <article class="feature-card" id="tabManagerCard">
                 <div class="feature-head">
                     <div class="feature-title-group">
+                        <input type="radio" class="badge-radio" name="badgeMode" value="tabs" title="Mostrar total de abas no ícone">
                         <span class="feature-title">Tab Manager</span>
                         <span class="status-pill active" id="tabsCount">0 abas</span>
                     </div>
@@ -69,6 +78,7 @@
             <article class="feature-card" id="dedupeCard">
                 <div class="feature-head">
                     <div class="feature-title-group">
+                        <input type="radio" class="badge-radio" name="badgeMode" value="dedupe" title="Mostrar duplicatas no ícone">
                         <span class="feature-title">Dedupe</span>
                         <span class="status-pill" id="dedupeStatusPill">Carregando...</span>
                     </div>
@@ -83,11 +93,11 @@
 
                 <div class="feature-controls" id="dedupeControls">
                     <div class="feature-meta">
-                        <span>Formulários protegidos: <strong id="formTabsCount">0</strong></span>
                         <label class="inline-check">
                             <input type="checkbox" id="dedupeAutoGroup">
                             <span>Agrupar</span>
                         </label>
+                        <span id="formTabsWrapper" hidden>Formulários: <strong id="formTabsCount">0</strong></span>
                     </div>
                     <button type="button" class="pill-btn primary" id="removeDupesBtn" disabled>
                         Nenhuma duplicata
@@ -126,6 +136,7 @@
             <article class="feature-card" id="unblurCard">
                 <div class="feature-head">
                     <div class="feature-title-group">
+                        <input type="radio" class="badge-radio" name="badgeMode" value="unblur" title="Mostrar status do Unblur no ícone">
                         <span class="feature-title">Unblur</span>
                         <span class="status-pill" id="unblurStatusPill">Carregando...</span>
                     </div>

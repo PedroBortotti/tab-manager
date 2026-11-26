@@ -10,50 +10,147 @@
 
 <body>
     <header class="app-header">
-        <img src="images/icon-32.png" alt="" class="app-icon" width="24" height="24">
-        <div>
+        <img src="images/icon-32.png" alt="" class="app-icon" width="26" height="26">
+        <div class="header-text">
             <h1>Tab Manager</h1>
-            <p class="app-subtitle">UtilsBR</p>
+            <p class="app-subtitle">Abas · Dedupe · Unblur</p>
         </div>
+        <span class="header-badge" id="windowTabsBadge">0 abas</span>
     </header>
 
-    <section class="actions">
-        <button type="button" class="action-btn" id="toggleTabsButton" aria-expanded="false">
-            <span class="action-icon" aria-hidden="true">📑</span>
-            <span class="action-label">Abas</span>
-            <span class="action-badge" id="tabsCount">0</span>
-        </button>
+    <main class="popup-main">
+        <!-- Feature Cards: Easy Toggles -->
+        <section class="feature-grid" aria-label="Recursos rápidos">
+            <!-- Tab Dedupe Card -->
+            <article class="feature-card" id="dedupeCard">
+                <div class="feature-head">
+                    <div class="feature-title-group">
+                        <span class="feature-title">Dedupe</span>
+                        <span class="status-pill" id="dedupeStatusPill">Carregando...</span>
+                    </div>
+                    <label class="switch" title="Ativar ou desativar Dedupe">
+                        <input type="checkbox" id="dedupeEnabled">
+                        <span class="slider"></span>
+                    </label>
+                </div>
 
-        <div class="panel" id="tabsPanel" hidden>
-            <p class="panel-hint">Clique no título para focar a aba. Use ✕ para fechar.</p>
-            <ul id="tabs" class="tabs-list"></ul>
-            <p class="empty-state" id="emptyTabs" hidden>Nenhuma aba nesta janela.</p>
-        </div>
+                <div class="feature-controls" id="dedupeControls">
+                    <div class="feature-meta">
+                        <span>Formulários protegidos: <strong id="formTabsCount">0</strong></span>
+                        <label class="inline-check">
+                            <input type="checkbox" id="dedupeAutoGroup">
+                            <span>Agrupar</span>
+                        </label>
+                    </div>
+                    <button type="button" class="pill-btn primary" id="removeDupesBtn" disabled>
+                        Nenhuma duplicata
+                    </button>
+                </div>
+            </article>
 
-        <button type="button" class="action-btn" id="saveTabsButton">
-            <span class="action-icon" aria-hidden="true">⬆</span>
-            <span class="action-label">Exportar abas</span>
-        </button>
+            <!-- Unblur Card -->
+            <article class="feature-card" id="unblurCard">
+                <div class="feature-head">
+                    <div class="feature-title-group">
+                        <span class="feature-title">Unblur</span>
+                        <span class="status-pill" id="unblurStatusPill">Carregando...</span>
+                    </div>
+                    <label class="switch" title="Ativar ou desativar Unblur">
+                        <input type="checkbox" id="unblurEnabled">
+                        <span class="slider"></span>
+                    </label>
+                </div>
 
-        <button type="button" class="action-btn" id="importTabsButton">
-            <span class="action-icon" aria-hidden="true">⬇</span>
-            <span class="action-label">Importar abas</span>
-        </button>
+                <div class="feature-controls" id="unblurControls">
+                    <div class="feature-meta">
+                        <label class="inline-check">
+                            <input type="checkbox" id="unblurAutoRun">
+                            <span>Automático</span>
+                        </label>
+                        <label class="inline-check">
+                            <input type="checkbox" id="unblurAggressive">
+                            <span>Agressivo</span>
+                        </label>
+                    </div>
+                    <div class="btn-row">
+                        <button type="button" class="pill-btn secondary" id="unblurRunBtn">
+                            Remover blur agora
+                        </button>
+                        <button type="button" class="pill-btn ghost" id="unblurToggleTabBtn">
+                            Alternar aba
+                        </button>
+                    </div>
+                </div>
+            </article>
+        </section>
 
-        <button type="button" class="action-btn accordion-trigger" id="helpToggle" aria-expanded="false">
-            <span class="action-icon" aria-hidden="true">?</span>
-            <span class="action-label">Ajuda</span>
-            <span class="chevron" aria-hidden="true"></span>
-        </button>
+        <p class="feedback-banner" id="feedbackBanner" hidden></p>
 
-        <div class="panel help-panel" id="helpPanel" hidden>
-            <p>Controle as abas da janela atual: visualize, foque ou feche com um clique.</p>
-            <p><strong>Exportar</strong> salva as URLs em um arquivo JSON.</p>
-            <p><strong>Importar</strong> abre cada URL do arquivo na janela atual.</p>
-        </div>
-    </section>
+        <!-- Tab Actions -->
+        <section class="actions">
+            <button type="button" class="action-btn" id="toggleTabsButton" aria-expanded="false">
+                <span class="action-icon" aria-hidden="true">📑</span>
+                <span class="action-label">Abas da janela</span>
+                <span class="action-badge" id="tabsCount">0</span>
+            </button>
+
+            <div class="panel" id="tabsPanel" hidden>
+                <p class="panel-hint">Clique no título para focar a aba. Use ✕ para fechar.</p>
+                <ul id="tabs" class="tabs-list"></ul>
+                <p class="empty-state" id="emptyTabs" hidden>Nenhuma aba nesta janela.</p>
+            </div>
+
+            <div class="split-actions">
+                <button type="button" class="action-btn compact" id="saveTabsButton">
+                    <span class="action-icon" aria-hidden="true">⬆</span>
+                    <span class="action-label">Exportar</span>
+                </button>
+                <button type="button" class="action-btn compact" id="importTabsButton">
+                    <span class="action-icon" aria-hidden="true">⬇</span>
+                    <span class="action-label">Importar</span>
+                </button>
+            </div>
+
+            <button type="button" class="action-btn accordion-trigger" id="advancedToggle" aria-expanded="false">
+                <span class="action-icon" aria-hidden="true">⚙</span>
+                <span class="action-label">Opções avançadas</span>
+                <span class="chevron" aria-hidden="true"></span>
+            </button>
+
+            <div class="panel advanced-panel" id="advancedPanel" hidden>
+                <p class="section-mini-title">Dedupe</p>
+                <label class="setting-row">
+                    <span>Manter aba</span>
+                    <select id="dedupeKeepTab">
+                        <option value="first">Mais antiga</option>
+                        <option value="last">Mais recente</option>
+                        <option value="active">A aba ativa</option>
+                    </select>
+                </label>
+                <label class="setting-row">
+                    <span>Ignorar #hash na URL</span>
+                    <input type="checkbox" id="dedupeIgnoreHash">
+                </label>
+                <label class="setting-row">
+                    <span>Ignorar ?query na URL</span>
+                    <input type="checkbox" id="dedupeIgnoreQuery">
+                </label>
+
+                <p class="section-mini-title">Unblur</p>
+                <label class="setting-row">
+                    <span>Observar DOM dinâmico</span>
+                    <input type="checkbox" id="unblurWatchDom">
+                </label>
+                <label class="setting-row">
+                    <span>Mostrar aviso na página</span>
+                    <input type="checkbox" id="unblurShowToast">
+                </label>
+            </div>
+        </section>
+    </main>
 
     <footer class="app-footer">
+        <span>v2.0.0</span>
         <a href="https://www.utilsbr.com/projects/tabmanager" target="_blank" rel="noopener">utilsbr.com</a>
     </footer>
 

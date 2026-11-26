@@ -1,7 +1,7 @@
 {
     "name": "Tab Manager",
-    "description": "Gerencie, exporte e importe abas do Chrome com praticidade.",
-    "version": "1.1.0",
+    "description": "Gerencie, exporte, importe, remova duplicatas e remova blur de abas do Chrome.",
+    "version": "2.0.0",
     "manifest_version": 3,
     "icons": {
         "16": "images/icon-16.png",
@@ -17,7 +17,32 @@
             "32": "images/icon-32.png"
         }
     },
+    "background": {
+        "service_worker": "background.js"
+    },
+    "content_scripts": [
+        {
+            "matches": ["http://*/*", "https://*/*"],
+            "js": ["content/form-tracker.js"],
+            "run_at": "document_idle"
+        },
+        {
+            "matches": ["http://*/*", "https://*/*"],
+            "js": ["content/unblur.js"],
+            "css": ["content/unblur.css"],
+            "run_at": "document_start",
+            "all_frames": true,
+            "match_about_blank": true
+        }
+    ],
     "permissions": [
-        "tabs"
+        "tabs",
+        "tabGroups",
+        "storage",
+        "activeTab",
+        "scripting"
+    ],
+    "host_permissions": [
+        "<all_urls>"
     ]
 }

@@ -1,0 +1,38 @@
+/* Ativo só quando html tem a classe — controlado pelo content script. */
+html.utilsbr-unblur-on,
+html.utilsbr-unblur-on *:not(utilsbr-unblur-toast),
+html.utilsbr-unblur-on *::before,
+html.utilsbr-unblur-on *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.utilsbr-unblur-on img,
+html.utilsbr-unblur-on video,
+html.utilsbr-unblur-on canvas,
+html.utilsbr-unblur-on svg,
+html.utilsbr-unblur-on picture,
+html.utilsbr-unblur-on source,
+html.utilsbr-unblur-on iframe,
+html.utilsbr-unblur-on embed,
+html.utilsbr-unblur-on object,
+html.utilsbr-unblur-on [style*="blur"],
+html.utilsbr-unblur-on [class*="blur" i],
+html.utilsbr-unblur-on [class*="Blur"],
+html.utilsbr-unblur-on [id*="blur" i] {
+  filter: none !important;
+  -webkit-filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Modo agressivo: remove qualquer filter da página (config). */
+html.utilsbr-unblur-on.utilsbr-unblur-aggressive,
+html.utilsbr-unblur-on.utilsbr-unblur-aggressive *:not(utilsbr-unblur-toast),
+html.utilsbr-unblur-on.utilsbr-unblur-aggressive *::before,
+html.utilsbr-unblur-on.utilsbr-unblur-aggressive *::after {
+  filter: none !important;
+  -webkit-filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

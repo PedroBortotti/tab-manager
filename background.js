@@ -1,9 +1,11 @@
 const DEFAULT_DEDUPE_SETTINGS = {
-  enabled: true,
+  enabled: false,
   autoGroup: true,
-  keepTab: "first",
+  collapseGroups: false,
+  protectForms: false,
+  keepTab: "last",
   groupColor: "red",
-  groupTitle: "Duplicatas",
+  groupTitle: "",
   formGroupColor: "orange",
   formGroupTitle: "Formulários",
   ignoreHash: true,
@@ -11,7 +13,7 @@ const DEFAULT_DEDUPE_SETTINGS = {
 };
 
 const DEFAULT_UNBLUR_SETTINGS = {
-  enabled: true,
+  enabled: false,
   autoRun: false,
   aggressive: true,
   watchDom: true,
@@ -26,6 +28,7 @@ let settingsCache = {
   unblur: { ...DEFAULT_UNBLUR_SETTINGS },
 };
 const formDirtyTabs = new Set();
+const managedDuplicateGroupIds = new Set();
 
 function normalizeUrl(rawUrl, dedupeSettings) {
   if (!rawUrl || typeof rawUrl !== "string") return null;
@@ -51,7 +54,7 @@ function normalizeUrl(rawUrl, dedupeSettings) {
 }
 
 function hasFormData(tabId) {
-  return formDirtyTabs.has(tabId);
+  return Boolean(settingsCache.dedupe.protectForms) && formDirtyTabs.has(tabId);
 }
 
 async function loadSettings() {
@@ -86,7 +89,22 @@ function pickTabToKeep(tabs, keepTab) {
   return tabs.reduce((earliest, tab) => (tab.id < earliest.id ? tab : earliest));
 }
 
+async function releaseManagedDuplicateGroups() {
+  for (const groupId of [...managedDuplicateGroupIds]) {
+    try {
+      const tabs = await chrome.tabs.query({ groupId });
+      if (tabs.length > 0) {
+        await chrome.tabs.ungroup(tabs.map((tab) => tab.id));
+      }
+    } catch {
+      // Group may already be gone.
+    }
+    managedDuplicateGroupIds.delete(groupId);
+  }
+}
+
 async function releaseGroupsByTitle(title) {
+  if (!title) return;
   const groups = await chrome.tabGroups.query({ title });
   for (const group of groups) {
     const tabs = await chrome.tabs.query({ groupId: group.id });
@@ -102,9 +120,15 @@ async function ungroupSingletons(tabsByKey, groupTitle) {
     if (tab.groupId === NO_GROUP) continue;
 
     try {
-      const group = await chrome.tabGroups.get(tab.groupId);
-      if (group?.title === groupTitle) {
+      if (managedDuplicateGroupIds.has(tab.groupId)) {
         await chrome.tabs.ungroup(tab.id);
+        continue;
+      }
+      if (groupTitle) {
+        const group = await chrome.tabGroups.get(tab.groupId);
+        if (group?.title === groupTitle) {
+          await chrome.tabs.ungroup(tab.id);
+        }
       }
     } catch {
       // Group may have been removed already.
@@ -112,7 +136,7 @@ async function ungroupSingletons(tabsByKey, groupTitle) {
   }
 }
 
-async function groupTabs(tabs, color, title) {
+async function groupTabs(tabs, color, title, options = {}) {
   if (tabs.length < 2) return;
 
   const byWindow = new Map();
@@ -123,11 +147,12 @@ async function groupTabs(tabs, color, title) {
 
   for (const windowTabs of byWindow.values()) {
     if (windowTabs.length < 2) continue;
-    await groupTabsInWindow(windowTabs, color, title);
+    await groupTabsInWindow(windowTabs, color, title, options);
   }
 }
 
-async function groupTabsInWindow(tabs, color, title) {
+async function groupTabsInWindow(tabs, color, title, options = {}) {
+  const { collapsed = false, trackManaged = false } = options;
   const tabIds = tabs.map((tab) => tab.id);
   const wanted = new Set(tabIds);
   const groupIds = new Set(
@@ -165,10 +190,14 @@ async function groupTabsInWindow(tabs, color, title) {
     groupId = await chrome.tabs.group({ tabIds });
   }
 
+  if (trackManaged) {
+    managedDuplicateGroupIds.add(groupId);
+  }
+
   await chrome.tabGroups.update(groupId, {
     color,
     title,
-    collapsed: false,
+    collapsed,
   });
 }
 
@@ -241,6 +270,7 @@ async function processTabs() {
   const { dedupe } = await loadSettings();
   if (!dedupe.enabled) {
     await updateBadge(0);
+    await releaseManagedDuplicateGroups();
     await releaseGroupsByTitle(dedupe.groupTitle);
     await releaseGroupsByTitle(dedupe.formGroupTitle);
     return;
@@ -253,6 +283,7 @@ async function processTabs() {
   await processFormTabs(allTabs, dedupe);
 
   if (!dedupe.autoGroup) {
+    await releaseManagedDuplicateGroups();
     await releaseGroupsByTitle(dedupe.groupTitle);
     return;
   }
@@ -261,7 +292,10 @@ async function processTabs() {
 
   for (const tabs of tabsByKey.values()) {
     if (tabs.length < 2) continue;
-    await groupTabs(tabs, dedupe.groupColor, dedupe.groupTitle);
+    await groupTabs(tabs, dedupe.groupColor, dedupe.groupTitle, {
+      collapsed: Boolean(dedupe.collapseGroups),
+      trackManaged: true,
+    });
   }
 }
 

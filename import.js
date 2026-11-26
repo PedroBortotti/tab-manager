@@ -12,6 +12,12 @@ document.addEventListener("DOMContentLoaded", () => {
     statusBox.hidden = false;
   }
 
+  chrome.storage.sync.get({ tabManager: { dedupeImport: true, activateImported: false } }, (res) => {
+    const tm = res.tabManager || {};
+    dedupeImport.checked = tm.dedupeImport !== false;
+    importBtn.dataset.activateImported = tm.activateImported ? "1" : "0";
+  });
+
   async function runImportFromText(rawText) {
     let parsed;
     try {
@@ -50,9 +56,10 @@ document.addEventListener("DOMContentLoaded", () => {
     importBtn.textContent = "Abrindo abas...";
 
     let opened = 0;
-    for (const url of result.urls) {
+    const activateFirst = importBtn.dataset.activateImported === "1";
+    for (let i = 0; i < result.urls.length; i += 1) {
       try {
-        await chrome.tabs.create({ url, active: false });
+        await chrome.tabs.create({ url: result.urls[i], active: activateFirst && i === 0 });
         opened += 1;
       } catch {
         // Ignore individual URL failures.

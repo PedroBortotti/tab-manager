@@ -4,7 +4,7 @@
   const MEDIA_SELECTOR = "img, video, canvas, svg, picture, iframe, embed, object";
 
   const DEFAULT_SETTINGS = {
-    enabled: true,
+    enabled: false,
     autoRun: false,
     aggressive: true,
     watchDom: true,

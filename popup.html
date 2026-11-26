@@ -21,6 +21,50 @@
     <main class="popup-main">
         <!-- Feature Cards: Easy Toggles -->
         <section class="feature-grid" aria-label="Recursos rápidos">
+            <!-- Tab Manager Card -->
+            <article class="feature-card" id="tabManagerCard">
+                <div class="feature-head">
+                    <div class="feature-title-group">
+                        <span class="feature-title">Tab Manager</span>
+                        <span class="status-pill active" id="tabsCount">0 abas</span>
+                    </div>
+                    <div class="head-actions">
+                        <button type="button" class="gear-btn" id="advancedToggle" aria-expanded="false" title="Opções do Tab Manager">⚙</button>
+                    </div>
+                </div>
+
+                <div class="feature-controls">
+                    <div class="btn-row-3">
+                        <button type="button" class="pill-btn secondary" id="toggleTabsButton" aria-expanded="false">
+                            📑 Abas
+                        </button>
+                        <button type="button" class="pill-btn ghost" id="saveTabsButton">
+                            ⬆ Exportar
+                        </button>
+                        <button type="button" class="pill-btn ghost" id="importTabsButton">
+                            ⬇ Importar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-advanced" id="tabsPanel" hidden>
+                    <p class="panel-hint">Clique no título para focar a aba. Use ✕ para fechar.</p>
+                    <ul id="tabs" class="tabs-list"></ul>
+                    <p class="empty-state" id="emptyTabs" hidden>Nenhuma aba nesta janela.</p>
+                </div>
+
+                <div class="card-advanced" id="advancedPanel" hidden>
+                    <label class="setting-row">
+                        <span>Ignorar URLs já abertas ao importar</span>
+                        <input type="checkbox" id="tmDedupeImport" checked>
+                    </label>
+                    <label class="setting-row">
+                        <span>Abrir importação em aba ativa</span>
+                        <input type="checkbox" id="tmActivateImported">
+                    </label>
+                </div>
+            </article>
+
             <!-- Tab Dedupe Card -->
             <article class="feature-card" id="dedupeCard">
                 <div class="feature-head">
@@ -28,10 +72,13 @@
                         <span class="feature-title">Dedupe</span>
                         <span class="status-pill" id="dedupeStatusPill">Carregando...</span>
                     </div>
-                    <label class="switch" title="Ativar ou desativar Dedupe">
-                        <input type="checkbox" id="dedupeEnabled">
-                        <span class="slider"></span>
-                    </label>
+                    <div class="head-actions">
+                        <button type="button" class="gear-btn" id="dedupeGearBtn" aria-expanded="false" title="Opções avançadas do Dedupe">⚙</button>
+                        <label class="switch" title="Ativar ou desativar Dedupe">
+                            <input type="checkbox" id="dedupeEnabled">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
                 </div>
 
                 <div class="feature-controls" id="dedupeControls">
@@ -46,6 +93,33 @@
                         Nenhuma duplicata
                     </button>
                 </div>
+
+                <div class="card-advanced" id="dedupeAdvancedPanel" hidden>
+                    <label class="setting-row">
+                        <span>Manter aba</span>
+                        <select id="dedupeKeepTab">
+                            <option value="last">Mais recente</option>
+                            <option value="first">Mais antiga</option>
+                            <option value="active">A aba ativa</option>
+                        </select>
+                    </label>
+                    <label class="setting-row">
+                        <span>Recolher grupos automaticamente</span>
+                        <input type="checkbox" id="dedupeCollapseGroups">
+                    </label>
+                    <label class="setting-row">
+                        <span>Proteger abas com formulários</span>
+                        <input type="checkbox" id="dedupeProtectForms">
+                    </label>
+                    <label class="setting-row">
+                        <span>Ignorar #hash na URL</span>
+                        <input type="checkbox" id="dedupeIgnoreHash">
+                    </label>
+                    <label class="setting-row">
+                        <span>Ignorar ?query na URL</span>
+                        <input type="checkbox" id="dedupeIgnoreQuery">
+                    </label>
+                </div>
             </article>
 
             <!-- Unblur Card -->
@@ -55,10 +129,13 @@
                         <span class="feature-title">Unblur</span>
                         <span class="status-pill" id="unblurStatusPill">Carregando...</span>
                     </div>
-                    <label class="switch" title="Ativar ou desativar Unblur">
-                        <input type="checkbox" id="unblurEnabled">
-                        <span class="slider"></span>
-                    </label>
+                    <div class="head-actions">
+                        <button type="button" class="gear-btn" id="unblurGearBtn" aria-expanded="false" title="Opções avançadas do Unblur">⚙</button>
+                        <label class="switch" title="Ativar ou desativar Unblur">
+                            <input type="checkbox" id="unblurEnabled">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
                 </div>
 
                 <div class="feature-controls" id="unblurControls">
@@ -81,72 +158,21 @@
                         </button>
                     </div>
                 </div>
+
+                <div class="card-advanced" id="unblurAdvancedPanel" hidden>
+                    <label class="setting-row">
+                        <span>Observar DOM dinâmico</span>
+                        <input type="checkbox" id="unblurWatchDom">
+                    </label>
+                    <label class="setting-row">
+                        <span>Mostrar aviso na página</span>
+                        <input type="checkbox" id="unblurShowToast">
+                    </label>
+                </div>
             </article>
         </section>
 
         <p class="feedback-banner" id="feedbackBanner" hidden></p>
-
-        <!-- Tab Actions -->
-        <section class="actions">
-            <button type="button" class="action-btn" id="toggleTabsButton" aria-expanded="false">
-                <span class="action-icon" aria-hidden="true">📑</span>
-                <span class="action-label">Abas da janela</span>
-                <span class="action-badge" id="tabsCount">0</span>
-            </button>
-
-            <div class="panel" id="tabsPanel" hidden>
-                <p class="panel-hint">Clique no título para focar a aba. Use ✕ para fechar.</p>
-                <ul id="tabs" class="tabs-list"></ul>
-                <p class="empty-state" id="emptyTabs" hidden>Nenhuma aba nesta janela.</p>
-            </div>
-
-            <div class="split-actions">
-                <button type="button" class="action-btn compact" id="saveTabsButton">
-                    <span class="action-icon" aria-hidden="true">⬆</span>
-                    <span class="action-label">Exportar</span>
-                </button>
-                <button type="button" class="action-btn compact" id="importTabsButton">
-                    <span class="action-icon" aria-hidden="true">⬇</span>
-                    <span class="action-label">Importar</span>
-                </button>
-            </div>
-
-            <button type="button" class="action-btn accordion-trigger" id="advancedToggle" aria-expanded="false">
-                <span class="action-icon" aria-hidden="true">⚙</span>
-                <span class="action-label">Opções avançadas</span>
-                <span class="chevron" aria-hidden="true"></span>
-            </button>
-
-            <div class="panel advanced-panel" id="advancedPanel" hidden>
-                <p class="section-mini-title">Dedupe</p>
-                <label class="setting-row">
-                    <span>Manter aba</span>
-                    <select id="dedupeKeepTab">
-                        <option value="first">Mais antiga</option>
-                        <option value="last">Mais recente</option>
-                        <option value="active">A aba ativa</option>
-                    </select>
-                </label>
-                <label class="setting-row">
-                    <span>Ignorar #hash na URL</span>
-                    <input type="checkbox" id="dedupeIgnoreHash">
-                </label>
-                <label class="setting-row">
-                    <span>Ignorar ?query na URL</span>
-                    <input type="checkbox" id="dedupeIgnoreQuery">
-                </label>
-
-                <p class="section-mini-title">Unblur</p>
-                <label class="setting-row">
-                    <span>Observar DOM dinâmico</span>
-                    <input type="checkbox" id="unblurWatchDom">
-                </label>
-                <label class="setting-row">
-                    <span>Mostrar aviso na página</span>
-                    <input type="checkbox" id="unblurShowToast">
-                </label>
-            </div>
-        </section>
     </main>
 
     <footer class="app-footer">

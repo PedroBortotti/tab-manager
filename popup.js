@@ -11,17 +11,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Dedupe elements
   const dedupeCard = document.getElementById("dedupeCard");
+  const dedupeGearBtn = document.getElementById("dedupeGearBtn");
+  const dedupeAdvancedPanel = document.getElementById("dedupeAdvancedPanel");
   const dedupeEnabled = document.getElementById("dedupeEnabled");
   const dedupeAutoGroup = document.getElementById("dedupeAutoGroup");
   const dedupeStatusPill = document.getElementById("dedupeStatusPill");
   const formTabsCount = document.getElementById("formTabsCount");
   const removeDupesBtn = document.getElementById("removeDupesBtn");
   const dedupeKeepTab = document.getElementById("dedupeKeepTab");
+  const dedupeCollapseGroups = document.getElementById("dedupeCollapseGroups");
+  const dedupeProtectForms = document.getElementById("dedupeProtectForms");
   const dedupeIgnoreHash = document.getElementById("dedupeIgnoreHash");
   const dedupeIgnoreQuery = document.getElementById("dedupeIgnoreQuery");
 
   // Unblur elements
   const unblurCard = document.getElementById("unblurCard");
+  const unblurGearBtn = document.getElementById("unblurGearBtn");
+  const unblurAdvancedPanel = document.getElementById("unblurAdvancedPanel");
   const unblurEnabled = document.getElementById("unblurEnabled");
   const unblurAutoRun = document.getElementById("unblurAutoRun");
   const unblurAggressive = document.getElementById("unblurAggressive");
@@ -30,6 +36,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const unblurToggleTabBtn = document.getElementById("unblurToggleTabBtn");
   const unblurWatchDom = document.getElementById("unblurWatchDom");
   const unblurShowToast = document.getElementById("unblurShowToast");
+
+  // Tab Manager general options
+  const tmDedupeImport = document.getElementById("tmDedupeImport");
+  const tmActivateImported = document.getElementById("tmActivateImported");
 
   function showFeedback(text, isError = false) {
     if (!text) {
@@ -68,13 +78,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Window tabs count
     const winCount = dedupeStats.windowTabs || 0;
-    tabsCount.textContent = String(winCount);
-    windowTabsBadge.textContent = `${winCount} ${winCount === 1 ? "aba" : "abas"}`;
+    const label = `${winCount} ${winCount === 1 ? "aba" : "abas"}`;
+    tabsCount.textContent = label;
+    windowTabsBadge.textContent = label;
 
     // Dedupe UI
     dedupeEnabled.checked = Boolean(settings.dedupe.enabled);
     dedupeAutoGroup.checked = Boolean(settings.dedupe.autoGroup);
     dedupeKeepTab.value = settings.dedupe.keepTab;
+    dedupeCollapseGroups.checked = Boolean(settings.dedupe.collapseGroups);
+    dedupeProtectForms.checked = Boolean(settings.dedupe.protectForms);
     dedupeIgnoreHash.checked = Boolean(settings.dedupe.ignoreHash);
     dedupeIgnoreQuery.checked = Boolean(settings.dedupe.ignoreQuery);
     dedupeCard.classList.toggle("is-disabled", !settings.dedupe.enabled);
@@ -121,6 +134,36 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  dedupeGearBtn.addEventListener("click", () => {
+    const willOpen = dedupeAdvancedPanel.hidden;
+    dedupeAdvancedPanel.hidden = !willOpen;
+    dedupeGearBtn.setAttribute("aria-expanded", String(willOpen));
+  });
+
+  unblurGearBtn.addEventListener("click", () => {
+    const willOpen = unblurAdvancedPanel.hidden;
+    unblurAdvancedPanel.hidden = !willOpen;
+    unblurGearBtn.setAttribute("aria-expanded", String(willOpen));
+  });
+
+  chrome.storage.sync.get({ tabManager: { dedupeImport: true, activateImported: false } }, (res) => {
+    const tm = res.tabManager || {};
+    tmDedupeImport.checked = tm.dedupeImport !== false;
+    tmActivateImported.checked = Boolean(tm.activateImported);
+  });
+
+  function saveTabManagerSettings() {
+    chrome.storage.sync.set({
+      tabManager: {
+        dedupeImport: tmDedupeImport.checked,
+        activateImported: tmActivateImported.checked,
+      },
+    });
+  }
+
+  tmDedupeImport.addEventListener("change", saveTabManagerSettings);
+  tmActivateImported.addEventListener("change", saveTabManagerSettings);
+
   // Dedupe events
   dedupeEnabled.addEventListener("change", () => {
     updateSetting("dedupe", { enabled: dedupeEnabled.checked });
@@ -130,6 +173,12 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   dedupeKeepTab.addEventListener("change", () => {
     updateSetting("dedupe", { keepTab: dedupeKeepTab.value });
+  });
+  dedupeCollapseGroups.addEventListener("change", () => {
+    updateSetting("dedupe", { collapseGroups: dedupeCollapseGroups.checked });
+  });
+  dedupeProtectForms.addEventListener("change", () => {
+    updateSetting("dedupe", { protectForms: dedupeProtectForms.checked });
   });
   dedupeIgnoreHash.addEventListener("change", () => {
     updateSetting("dedupe", { ignoreHash: dedupeIgnoreHash.checked });

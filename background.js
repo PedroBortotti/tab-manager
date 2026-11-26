@@ -345,13 +345,13 @@ async function processTabs() {
     if (tabs.length < 2) continue;
 
     if (dedupe.autoGroup) {
-      await groupTabs(tabs, dedupe.groupColor, dedupe.groupTitle, {
+      await groupTabs(tabs, dedupe.groupColor, "", {
         collapsed: Boolean(dedupe.collapseGroups),
         trackManaged: true,
       });
     } else {
       for (const tab of tabs) {
-        await highlightTabIndividually(tab, dedupe.groupColor, dedupe.groupTitle);
+        await highlightTabIndividually(tab, dedupe.groupColor, "");
       }
     }
   }

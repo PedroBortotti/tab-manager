@@ -41,10 +41,18 @@
     if (next === dirty) return;
     dirty = next;
     reporting = true;
-    chrome.runtime.sendMessage({ type: "form-dirty", dirty }, () => {
+    try {
+      if (!chrome?.runtime?.id) {
+        reporting = false;
+        return;
+      }
+      chrome.runtime.sendMessage({ type: "form-dirty", dirty }, () => {
+        reporting = false;
+        void chrome.runtime?.lastError;
+      });
+    } catch {
       reporting = false;
-      void chrome.runtime.lastError;
-    });
+    }
   }
 
   document.addEventListener("input", report, true);

@@ -18,6 +18,18 @@
   let active = false;
   let scanning = false;
 
+  function safeSendStats(count, isActive) {
+    try {
+      if (!chrome?.runtime?.id) return;
+      chrome.runtime.sendMessage(
+        { type: "unblur-stats", count, active: isActive },
+        () => void chrome.runtime?.lastError
+      );
+    } catch {
+      // Extension context invalidated after extension reload.
+    }
+  }
+
   function hasBlur(value) {
     return typeof value === "string" && /blur\s*\(/i.test(value);
   }
@@ -241,10 +253,7 @@
     }
 
     lastCount = hits;
-    chrome.runtime.sendMessage(
-      { type: "unblur-stats", count: hits, active: true },
-      () => void chrome.runtime.lastError
-    );
+    safeSendStats(hits, true);
 
     if (announce) showToast(hits);
     return hits;
@@ -266,10 +275,7 @@
     const style = document.getElementById(STYLE_ID);
     if (style) style.remove();
     lastCount = 0;
-    chrome.runtime.sendMessage(
-      { type: "unblur-stats", count: 0, active: false },
-      () => void chrome.runtime.lastError
-    );
+    safeSendStats(0, false);
   }
 
   async function loadSettings() {

@@ -266,6 +266,28 @@ async function processFormTabs(allTabs, dedupe) {
   await groupTabs(formTabs, dedupe.formGroupColor, dedupe.formGroupTitle);
 }
 
+async function highlightTabIndividually(tab, color, title) {
+  if (tab.groupId !== NO_GROUP && managedDuplicateGroupIds.has(tab.groupId)) {
+    try {
+      const groupedTabs = await chrome.tabs.query({ groupId: tab.groupId });
+      if (groupedTabs.length === 1) {
+        await chrome.tabGroups.update(tab.groupId, { color, title, collapsed: false });
+        return;
+      }
+      await chrome.tabs.ungroup(tab.id);
+    } catch {
+      // Group may have been removed; create a fresh one below.
+    }
+  } else if (tab.groupId !== NO_GROUP) {
+    // Respect user's manual non-managed group, or keep it; only wrap ungrouped tabs.
+    return;
+  }
+
+  const groupId = await chrome.tabs.group({ tabIds: [tab.id] });
+  managedDuplicateGroupIds.add(groupId);
+  await chrome.tabGroups.update(groupId, { color, title, collapsed: false });
+}
+
 async function processTabs() {
   const { dedupe } = await loadSettings();
   if (!dedupe.enabled) {
@@ -281,21 +303,21 @@ async function processTabs() {
 
   await updateBadge(duplicateTabs);
   await processFormTabs(allTabs, dedupe);
-
-  if (!dedupe.autoGroup) {
-    await releaseManagedDuplicateGroups();
-    await releaseGroupsByTitle(dedupe.groupTitle);
-    return;
-  }
-
   await ungroupSingletons(tabsByKey, dedupe.groupTitle);
 
   for (const tabs of tabsByKey.values()) {
     if (tabs.length < 2) continue;
-    await groupTabs(tabs, dedupe.groupColor, dedupe.groupTitle, {
-      collapsed: Boolean(dedupe.collapseGroups),
-      trackManaged: true,
-    });
+
+    if (dedupe.autoGroup) {
+      await groupTabs(tabs, dedupe.groupColor, dedupe.groupTitle, {
+        collapsed: Boolean(dedupe.collapseGroups),
+        trackManaged: true,
+      });
+    } else {
+      for (const tab of tabs) {
+        await highlightTabIndividually(tab, dedupe.groupColor, dedupe.groupTitle);
+      }
+    }
   }
 }
 
